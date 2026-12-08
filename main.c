@@ -13,6 +13,7 @@
 //FEITO PELOS ALUNOS: GABRIEL COELHO, MURILO HENRIQUE GOMES E VICTOR ROBERTI
 
 int atualizarPrestacao(void);
+int ColunaEntrada(int colunaPadrao);
 int calcularCirculo(void);
 int calcularHipotenusa(void);
 int calcularLosango(void);
@@ -36,6 +37,7 @@ int simularCalculadora(void);
 int somarIntervalo(void);
 int gerarFetuccine(void);
 int FinalizarPrograma(void);
+const char *FormatarNumero(double valor, int casas);
 void gotoxy(int x, int y);
 void Janela(int Col, int Lin, int Colunas, int Linhas, char Char);
 double LerNumero(int Col, int Lin, int inteiro);
@@ -53,6 +55,7 @@ void menuRepeticao(void);
 void menuSequencial(void);
 void menuVetores(void);
 void PrepararPrograma(const char *titulo);
+void PrepararTelaVetores(const char *titulo, const char *descricao);
 void TextoJanela(void);
 void MostrarVetor(const char *titulo, const int vetor[], int quantidade, int linha);
 int NumeroAleatorio(void);
@@ -91,10 +94,9 @@ int informarCapital(void)
     do
     {
         PrepararPrograma("2.1 - CAPITAL DE GOIAS");
-        gotoxy(5, 9); printf("Qual e a capital de Goias? ");
+        gotoxy(5, 9); printf("Qual e a capital de Goias?: ");
         LerTexto(35, 9, nome, sizeof(nome));
         valido = MultiByteToWideChar(GetConsoleCP(), 0, nome, -1, letras, 64) > 0;
-        /* Aceita maiusculas, minusculas e todas as grafias usuais de Goiania. */
         for (i = 0; valido && letras[i] && i < 7; i++)
         {
             char esperado[] = "goiania";
@@ -137,7 +139,7 @@ int simularCalculadora(void)
             else if (operacao == 2) resultado = a - b;
             else if (operacao == 3) resultado = a * b;
             else resultado = a / b;
-            printf("Resultado: %.4f", resultado);
+            printf("Resultado: %s", FormatarNumero(resultado, 2));
         }
         opcao = FinalizarPrograma();
     } while (opcao == 1);
@@ -165,7 +167,7 @@ int calcularQuadradoRaiz(void)
         {
             raiz = sqrt((double)numero);
             raizInteira = (int)raiz;
-            printf("Raiz quadrada: %.4f", raiz);
+            printf("Raiz quadrada: %s", FormatarNumero(raiz, 4));
             gotoxy(5, 16);
             printf("%s", raizInteira * raizInteira == numero ?
                           "E um quadrado perfeito." : "Nao e um quadrado perfeito.");
@@ -222,7 +224,6 @@ int calcularMediaFrequencia(void)
             gotoxy(5, 9 + i); printf("Nota %d (0 a 10): ", i + 1);
             notas[i] = LerValor(35, 9 + i, 0, 10, 0);
         }
-        /* Segunda tela para preservar o quadro de entrada e saida. */
         PrepararPrograma("2.5 - MEDIA FINAL E FREQUENCIA");
         gotoxy(5, 9); printf("Numero de aulas dadas: ");
         aulas = (int)LerNumero(35, 9, 1);
@@ -233,8 +234,10 @@ int calcularMediaFrequencia(void)
         media = (2.0 * n1 + 3.0 * n2) / 5.0;
         frequencia = 100.0 * (aulas - faltas) / aulas;
         gotoxy(5, 14); printf("Aluno: %.50s", nome);
-        gotoxy(5, 15); printf("N1: %.2f  N2: %.2f  Media final: %.2f", n1, n2, media);
-        gotoxy(5, 16); printf("Frequencia: %.2f%%", frequencia);
+        gotoxy(5, 15); printf("N1: %s  N2: %s  Media final: %s",
+                              FormatarNumero(n1, 2), FormatarNumero(n2, 2),
+                              FormatarNumero(media, 2));
+        gotoxy(5, 16); printf("Frequencia: %s%%", FormatarNumero(frequencia, 2));
         gotoxy(5, 17); printf("Situacao: %s", media >= 7.5 && frequencia >= 75.0 ?
                                "APROVADO" : "REPROVADO");
         opcao = FinalizarPrograma();
@@ -272,17 +275,17 @@ int calcularPesoIdeal(void)
         PrepararPrograma("2.7 - PESO IDEAL");
         gotoxy(5, 9); printf("Altura em metros: ");
         altura = LerValor(35, 9, 0.5, 2.5, 0);
-        gotoxy(5, 11); printf("Sexo (1-Homem, 2-Mulher, 3-Voltar): ");
-        sexo = (int)LerValor(47, 11, 1, 3, 1);
+        gotoxy(5, 10); printf("1-Homem  2-Mulher  3-Voltar");
+        gotoxy(5, 11); printf("Sexo: ");
+        sexo = (int)LerValor(35, 11, 1, 3, 1);
         if (sexo == 3) return 2;
         peso = sexo == 1 ? altura * 72.7 - 58.0 : altura * 62.1 - 44.7;
-        gotoxy(5, 15); printf("Peso ideal: %.2f kg", peso);
+        gotoxy(5, 15); printf("Peso ideal: %s kg", FormatarNumero(peso, 2));
         opcao = FinalizarPrograma();
     } while (opcao == 1);
     return opcao;
 }
 
-/* Parte 3: estrutura de repeticao. */
 int somarIntervalo(void)
 {
     int a, b, i;
@@ -302,7 +305,7 @@ int somarIntervalo(void)
             soma = 0;
             for (i = a; i <= b; i++) soma += i;
             media = (double)soma / (b - a + 1);
-            printf("Media do intervalo [%d, %d]: %.2f", a, b, media);
+            printf("Media do intervalo [%d, %d]: %s", a, b, FormatarNumero(media, 2));
         }
         else if (a > b)
         {
@@ -326,7 +329,7 @@ int converterTemperaturas(void)
         gotoxy(5, 9); printf("Temperatura em Celsius: ");
         celsius = LerValor(35, 9, -273.15, 1000000, 0);
         fahrenheit = 1.8 * celsius + 32.0;
-        gotoxy(5, 15); printf("Temperatura em Fahrenheit: %.2f F", fahrenheit);
+        gotoxy(5, 15); printf("Temperatura em Fahrenheit: %s F", FormatarNumero(fahrenheit, 2));
         opcao = FinalizarPrograma();
     } while (opcao == 1);
     return opcao;
@@ -419,14 +422,14 @@ int criarTabuada(void)
             else if (operacao == 2) resultado = numero - i;
             else if (operacao == 3) resultado = numero * i;
             else resultado = numero / i;
-            gotoxy(5, linha++); printf("%.2f %c %d = %.2f", numero, simbolo, i, resultado);
+            gotoxy(5, linha++); printf("%s %c %d = %s", FormatarNumero(numero, 2),
+                                        simbolo, i, FormatarNumero(resultado, 2));
         }
         opcao = FinalizarPrograma();
     } while (opcao == 1);
     return opcao;
 }
 
-/* Parte 4: variaveis compostas homogeneas. */
 int calcularMediasAlunos(void)
 {
     int i;
@@ -437,23 +440,24 @@ int calcularMediasAlunos(void)
         PrepararPrograma("4.0 - MEDIAS DE ALUNOS");
         for (i = 0; i < 9; i++)
         {
-            if (i == 4 || i == 8)
+            if (i > 0 && i % 3 == 0)
             {
                 PrepararPrograma("4.0 - MEDIAS DE ALUNOS");
             }
-            gotoxy(5, 9 + i % 4); printf("Nota %d (0 a 10): ", i + 1);
-            notas[i] = LerValor(35, 9 + i % 4, 0, 10, 0);
+            gotoxy(5, 9 + i % 3); printf("Nota %d (0 a 10): ", i + 1);
+            notas[i] = LerValor(35, 9 + i % 3, 0, 10, 0);
         }
         for (i = 0; i < 3; i++)
             media[i] = (notas[3*i] + notas[3*i+1] + notas[3*i+2]) / 3.0;
         mediaFinal = (media[0] + media[1] + media[2]) / 3.0;
-        PrepararPrograma("4.0 - MEDIAS DE ALUNOS");
+        PrepararTelaVetores("4.0 - MEDIAS DE ALUNOS", "MEDIAS DAS NOTAS");
         for (i = 0; i < 3; i++)
         {
-            gotoxy(5, 14 + i);
-            printf("Media %d (notas %d a %d): %.2f", i + 1, 3*i+1, 3*i+3, media[i]);
+            gotoxy(5, 10 + i);
+            printf("Media %d (notas %d a %d): %s", i + 1, 3*i+1, 3*i+3,
+                   FormatarNumero(media[i], 2));
         }
-        gotoxy(5, 18); printf("Media final: %.2f", mediaFinal);
+        gotoxy(5, 15); printf("Media final das 3 medias: %s", FormatarNumero(mediaFinal, 2));
         opcao = FinalizarPrograma();
     } while (opcao == 1);
     return opcao;
@@ -470,24 +474,19 @@ int gerarSomaVetores(void)
             vetB[i] = NumeroAleatorio();
             vetC[i] = vetA[i] + vetB[i];
         }
-        PrepararPrograma("4.1 - SOMA DE VETORES");
-        MostrarVetor("VET-A", vetA, 10, 14);
-        MostrarVetor("VET-B", vetB, 10, 15);
-        MostrarVetor("VET-C", vetC, 10, 16);
+        PrepararTelaVetores("4.1 - SOMA DE VETORES", "VETORES GERADOS - HORIZONTAL");
+        MostrarVetor("VET-A", vetA, 10, 10);
+        MostrarVetor("VET-B", vetB, 10, 11);
+        MostrarVetor("VET-C", vetC, 10, 12);
+        gotoxy(5, 15); printf("VET-C = VET-A + VET-B, elemento a elemento.");
+        gotoxy(5, 16); printf("Opcao 1: ver os mesmos vetores na vertical.");
         opcao = PausarOuVoltar();
         if (opcao != 1) return opcao;
-        PrepararPrograma("4.1 - SOMA DE VETORES");
-        gotoxy(5, 14); printf("POSICAO    VET-A    VET-B    VET-C");
+        PrepararTelaVetores("4.1 - SOMA DE VETORES", "VETORES GERADOS - VERTICAL");
+        gotoxy(5, 8); printf("POSICAO    VET-A    VET-B    VET-C");
         for (i = 0; i < 10; i++)
         {
-            if (i == 5)
-            {
-                opcao = PausarOuVoltar();
-                if (opcao != 1) return opcao;
-                PrepararPrograma("4.1 - SOMA DE VETORES");
-                gotoxy(5, 14); printf("POSICAO    VET-A    VET-B    VET-C");
-            }
-            gotoxy(5, 15 + i % 5);
+            gotoxy(5, 9 + i);
             printf("%7d %8d %8d %8d", i + 1, vetA[i], vetB[i], vetC[i]);
         }
         opcao = FinalizarPrograma();
@@ -505,13 +504,17 @@ int compararVetores(void)
             vetA[i] = NumeroAleatorio();
             vetB[i] = NumeroAleatorio();
         }
-        PrepararPrograma("4.2 - ELEMENTOS COMUNS");
-        MostrarVetor("VET-A", vetA, 10, 14);
-        MostrarVetor("VET-B", vetB, 10, 15);
+        PrepararTelaVetores("4.2 - ELEMENTOS COMUNS", "VETORES GERADOS");
+        MostrarVetor("VET-A", vetA, 10, 10);
+        MostrarVetor("VET-B", vetB, 10, 11);
+        gotoxy(5, 14); printf("Opcao 1: ver os valores comuns e suas posicoes.");
         opcao = PausarOuVoltar();
         if (opcao != 1) return opcao;
-        PrepararPrograma("4.2 - ELEMENTOS COMUNS");
-        linha = 14;
+        PrepararTelaVetores("4.2 - ELEMENTOS COMUNS", "VALORES COMUNS E POSICOES");
+        MostrarVetor("VET-A", vetA, 10, 9);
+        MostrarVetor("VET-B", vetB, 10, 10);
+        gotoxy(5, 12); printf("Posicoes numeradas de 1 a 10:");
+        linha = 13;
         encontrou = 0;
         for (i = 0; i < 10; i++)
             for (j = 0; j < 10; j++)
@@ -521,14 +524,17 @@ int compararVetores(void)
                     {
                         opcao = PausarOuVoltar();
                         if (opcao != 1) return opcao;
-                        PrepararPrograma("4.2 - ELEMENTOS COMUNS");
-                        linha = 14;
+                        PrepararTelaVetores("4.2 - ELEMENTOS COMUNS", "VALORES COMUNS E POSICOES");
+                        MostrarVetor("VET-A", vetA, 10, 9);
+                        MostrarVetor("VET-B", vetB, 10, 10);
+                        gotoxy(5, 12); printf("Posicoes numeradas de 1 a 10:");
+                        linha = 13;
                     }
                     gotoxy(5, linha++);
                     printf("Valor %d: VET-A[%d] e VET-B[%d]", vetA[i], i + 1, j + 1);
                     encontrou = 1;
                 }
-        if (!encontrou) { gotoxy(5, 15); printf("Nao ha elementos comuns."); }
+        if (!encontrou) { gotoxy(5, 13); printf("Nao ha elementos comuns entre VET-A e VET-B."); }
         opcao = FinalizarPrograma();
     } while (opcao == 1);
     return opcao;
@@ -549,9 +555,10 @@ int ordenarVetor(void)
                     ordenado[i] = ordenado[j];
                     ordenado[j] = troca;
                 }
-        PrepararPrograma("4.3 - ORDENACAO DE VETORES");
-        MostrarVetor("ORIGINAL", original, 10, 15);
-        MostrarVetor("ORDENADO", ordenado, 10, 17);
+        PrepararTelaVetores("4.3 - ORDENACAO DE VETORES", "VETOR ORIGINAL E VETOR ORDENADO");
+        MostrarVetor("ORIGINAL", original, 10, 11);
+        MostrarVetor("ORDENADO", ordenado, 10, 13);
+        gotoxy(5, 16); printf("O vetor ordenado esta em ordem crescente.");
         opcao = FinalizarPrograma();
     } while (opcao == 1);
     return opcao;
@@ -627,9 +634,9 @@ int calcularCirculo(void)
         perimetro = 2.0 * PI * raio;
 
         gotoxy(5, 14);
-        printf("Area     : %.2f unidades quadradas", area);
+        printf("Area     : %s unidades quadradas", FormatarNumero(area, 2));
         gotoxy(5, 16);
-        printf("Perimetro: %.2f unidades", perimetro);
+        printf("Perimetro: %s unidades", FormatarNumero(perimetro, 2));
         gotoxy(5, 19);
         printf("Area = PI * raio * raio | Perimetro = 2 * PI * raio");
         opcao = FinalizarPrograma();
@@ -658,7 +665,7 @@ int calcularHipotenusa(void)
         hipotenusa = sqrt(cateto1 * cateto1 + cateto2 * cateto2);
 
         gotoxy(5, 15);
-        printf("Hipotenusa: %.2f unidades", hipotenusa);
+        printf("Hipotenusa: %s unidades", FormatarNumero(hipotenusa, 2));
         gotoxy(5, 19);
         printf("Hipotenusa = raiz quadrada de (cateto1^2 + cateto2^2)");
         opcao = FinalizarPrograma();
@@ -687,7 +694,7 @@ int calcularLosango(void)
         area = (diagonalMaior * diagonalMenor) / 2.0;
 
         gotoxy(5, 15);
-        printf("Area do losango: %.2f unidades quadradas", area);
+        printf("Area do losango: %s unidades quadradas", FormatarNumero(area, 2));
         gotoxy(5, 19);
         printf("Area = (diagonal maior * diagonal menor) / 2");
         opcao = FinalizarPrograma();
@@ -716,11 +723,11 @@ int calcularQuadrado(void)
         diagonal = lado * sqrt(2.0);
 
         gotoxy(5, 14);
-        printf("Area     : %.2f unidades quadradas", area);
+        printf("Area     : %s unidades quadradas", FormatarNumero(area, 2));
         gotoxy(5, 16);
-        printf("Perimetro: %.2f unidades", perimetro);
+        printf("Perimetro: %s unidades", FormatarNumero(perimetro, 2));
         gotoxy(5, 18);
-        printf("Diagonal : %.2f unidades", diagonal);
+        printf("Diagonal : %s unidades", FormatarNumero(diagonal, 2));
         gotoxy(5, 19);
         printf("Area = lado^2 | Perimetro = 4 * lado | Diagonal = lado * raiz(2)");
         opcao = FinalizarPrograma();
@@ -780,16 +787,20 @@ int consumoVeiculo(void)
         gotoxy(5, 14);
         printf("TIPO  GASOLINA (L)   GASTO (R$)   ETANOL (L)    GASTO (R$)");
         gotoxy(5, 15);
-        printf("A     %12.2f %12.2f %12.2f %13.2f",
-               gasolinaA, gastoGasolinaA, etanolA, gastoEtanolA);
+        printf("A     %12s %12.2f %12s %13.2f",
+               FormatarNumero(gasolinaA, 2), gastoGasolinaA,
+               FormatarNumero(etanolA, 2), gastoEtanolA);
         gotoxy(5, 16);
-        printf("B     %12.2f %12.2f %12.2f %13.2f",
-               gasolinaB, gastoGasolinaB, etanolB, gastoEtanolB);
+        printf("B     %12s %12.2f %12s %13.2f",
+               FormatarNumero(gasolinaB, 2), gastoGasolinaB,
+               FormatarNumero(etanolB, 2), gastoEtanolB);
         gotoxy(5, 17);
-        printf("C     %12.2f %12.2f %12.2f %13.2f",
-               gasolinaC, gastoGasolinaC, etanolC, gastoEtanolC);
+        printf("C     %12s %12.2f %12s %13.2f",
+               FormatarNumero(gasolinaC, 2), gastoGasolinaC,
+               FormatarNumero(etanolC, 2), gastoEtanolC);
         gotoxy(5, 18);
-        printf("Distancia: %.2f km | Gasolina: A = 8, B = 10, C = 12 km/l", distancia);
+        printf("Distancia: %s km | Gasolina: A = 8, B = 10, C = 12 km/l",
+               FormatarNumero(distancia, 2));
         gotoxy(5, 19);
         printf("Precos por litro: gasolina R$ 3.80 | etanol R$ 2.90");
         opcao = FinalizarPrograma();
@@ -831,6 +842,23 @@ int PausarOuVoltar(void)
     return opcao == 0 ? 2 : opcao;
 }
 
+const char *FormatarNumero(double valor, int casas)
+{
+    char *fim;
+    static unsigned int proximo;
+    char *texto;
+    static char textos[8][64];
+
+    texto = textos[proximo++ % 8];
+    snprintf(texto, 64, "%.*f", casas, valor);
+    fim = texto + strlen(texto) - 1;
+    while (fim > texto && *fim == '0' && strchr(texto, '.') != NULL)
+        *fim-- = '\0';
+    if (*fim == '.') *fim = '\0';
+    if (strcmp(texto, "-0") == 0) strcpy(texto, "0");
+    return texto;
+}
+
 void gotoxy(int x, int y)
 {
     COORD posicao;
@@ -870,6 +898,7 @@ double LerNumero(int Col, int Lin, int inteiro)
     int tecla;
     char texto[16] = "";
 
+    Col = ColunaEntrada(Col);
     for (;;)
     {
         gotoxy(Col + tamanho, Lin);
@@ -944,7 +973,7 @@ int LerOpcao(int limite)
         else
          if (tecla == 13)
         {
-            if ((Opcao >= 1 && Opcao <= limite) || (Opcao == 0 && limite == 9))
+            if (Opcao >= 1 && Opcao <= limite)
                 return Opcao;
 
             Mensagem("Opcao invalida. Escolha uma das opcoes mostradas no menu.");
@@ -960,6 +989,7 @@ double LerValor(int Col, int Lin, double minimo, double maximo, int inteiro)
     int tecla;
     char texto[24] = "";
     double valor;
+    Col = ColunaEntrada(Col);
     for (;;)
     {
         gotoxy(Col + tamanho, Lin);
@@ -994,6 +1024,7 @@ void LerTexto(int Col, int Lin, char *texto, int capacidade)
 {
     int i, tamanho = 0, tecla, valido;
     texto[0] = '\0';
+    Col = ColunaEntrada(Col);
     for (;;)
     {
         gotoxy(Col + tamanho, Lin);
@@ -1031,6 +1062,16 @@ void MostrarVetor(const char *titulo, const int vetor[], int quantidade, int lin
 int NumeroAleatorio(void)
 {
     return 1 + rand() % 99;
+}
+
+int ColunaEntrada(int colunaPadrao)
+{
+    CONSOLE_SCREEN_BUFFER_INFO posicao;
+
+    fflush(stdout);
+    if (GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &posicao))
+        return posicao.dwCursorPosition.X + 1;
+    return colunaPadrao;
 }
 
 int PrimeiraLetra(const char *texto)
@@ -1096,7 +1137,7 @@ void Mensagem(const char *texto)
 
 void menuCondicional(void)
 {
-    int opcao, retorno;
+    int opcao;
     do
     {
         Janela(1, 1, 90, 24, '=');
@@ -1110,29 +1151,26 @@ void menuCondicional(void)
         gotoxy(8, 13); printf("7 - ALUNOS PELO NOME");
         gotoxy(8, 14); printf("8 - PESO IDEAL");
         gotoxy(8, 15); printf("9 - RETORNAR AO MENU ANTERIOR");
-        gotoxy(8, 16); printf("0 - RETORNAR AO MENU PRINCIPAL");
-        gotoxy(16, 23); printf("1-8 Programas  9-Anterior  0-Principal");
-        Mensagem("Escolha uma atividade; 9 volta e 0 retorna ao menu principal.");
+        gotoxy(16, 23); printf("1-8 Programas  9-Anterior");
+        Mensagem("Escolha uma atividade ou 9 para voltar ao menu anterior.");
         opcao = LerOpcao(9);
-        retorno = 2;
         switch (opcao)
         {
-            case 1: retorno = ordenarNumeros(); break;
-            case 2: retorno = informarCapital(); break;
-            case 3: retorno = simularCalculadora(); break;
-            case 4: retorno = calcularQuadradoRaiz(); break;
-            case 5: retorno = calcularMargemConsignacao(); break;
-            case 6: retorno = calcularMediaFrequencia(); break;
-            case 7: retorno = informarSala(); break;
-            case 8: retorno = calcularPesoIdeal(); break;
+            case 1: ordenarNumeros(); break;
+            case 2: informarCapital(); break;
+            case 3: simularCalculadora(); break;
+            case 4: calcularQuadradoRaiz(); break;
+            case 5: calcularMargemConsignacao(); break;
+            case 6: calcularMediaFrequencia(); break;
+            case 7: informarSala(); break;
+            case 8: calcularPesoIdeal(); break;
         }
-        if (retorno == 6) return;
     } while (opcao != 9 && opcao != 0);
 }
 
 void menuRepeticao(void)
 {
-    int opcao, retorno;
+    int opcao;
     do
     {
         Janela(1, 1, 90, 24, '=');
@@ -1143,27 +1181,23 @@ void menuRepeticao(void)
         gotoxy(8, 11); printf("4 - TAMANHO DE UM NOME");
         gotoxy(8, 12); printf("5 - TABUADA");
         gotoxy(8, 13); printf("6 - RETORNAR AO MENU ANTERIOR");
-        gotoxy(8, 14); printf("7 - RETORNAR AO MENU PRINCIPAL");
-        gotoxy(16, 23); printf("1-5 Programas  6-Anterior  7-Principal");
-        Mensagem("Escolha uma atividade ou um menu de retorno.");
-        opcao = LerOpcao(7);
-        retorno = 2;
+        gotoxy(16, 23); printf("1-5 Programas  6-Anterior");
+        Mensagem("Escolha uma atividade ou 6 para voltar ao menu anterior.");
+        opcao = LerOpcao(6);
         switch (opcao)
         {
-            case 1: retorno = somarIntervalo(); break;
-            case 2: retorno = converterTemperaturas(); break;
-            case 3: retorno = gerarFetuccine(); break;
-            case 4: retorno = contarNome(); break;
-            case 5: retorno = criarTabuada(); break;
-            case 7: return;
+            case 1: somarIntervalo(); break;
+            case 2: converterTemperaturas(); break;
+            case 3: gerarFetuccine(); break;
+            case 4: contarNome(); break;
+            case 5: criarTabuada(); break;
         }
-        if (retorno == 6) return;
     } while (opcao != 6 && opcao != 0);
 }
 
 void menuVetores(void)
 {
-    int opcao, retorno;
+    int opcao;
     do
     {
         Janela(1, 1, 90, 24, '=');
@@ -1173,20 +1207,16 @@ void menuVetores(void)
         gotoxy(8, 10); printf("3 - COMPARAR ELEMENTOS DE VETORES");
         gotoxy(8, 11); printf("4 - ORDENACAO DE VETORES");
         gotoxy(8, 12); printf("5 - RETORNAR AO MENU ANTERIOR");
-        gotoxy(8, 13); printf("6 - RETORNAR AO MENU PRINCIPAL");
-        gotoxy(16, 23); printf("1-4 Programas  5-Anterior  6-Principal");
-        Mensagem("Escolha uma atividade ou um menu de retorno.");
-        opcao = LerOpcao(6);
-        retorno = 2;
+        gotoxy(16, 23); printf("1-4 Programas  5-Anterior");
+        Mensagem("Escolha uma atividade ou 5 para voltar ao menu anterior.");
+        opcao = LerOpcao(5);
         switch (opcao)
         {
-            case 1: retorno = calcularMediasAlunos(); break;
-            case 2: retorno = gerarSomaVetores(); break;
-            case 3: retorno = compararVetores(); break;
-            case 4: retorno = ordenarVetor(); break;
-            case 6: return;
+            case 1: calcularMediasAlunos(); break;
+            case 2: gerarSomaVetores(); break;
+            case 3: compararVetores(); break;
+            case 4: ordenarVetor(); break;
         }
-        if (retorno == 6) return;
     } while (opcao != 5 && opcao != 0);
 }
 
@@ -1312,11 +1342,11 @@ void menuSequencial(void)
         gotoxy(8, 10);
         printf("3 - ATUALIZAR PRESTACAO DE VEICULO");
         gotoxy(8, 11);
-        printf("4 - RETORNAR AO MENU PRINCIPAL");
+        printf("4 - RETORNAR AO MENU ANTERIOR");
         gotoxy(8, 15);
         printf("Selecione a atividade que deseja executar.");
         gotoxy(16, 23);
-        printf("1-Figuras  2-Consumo  3-Prestacao  4-Principal");
+        printf("1-Figuras  2-Consumo  3-Prestacao  4-Anterior");
         Mensagem("Escolha 1, 2, 3 ou 4 e pressione Enter.");
         Opcao = LerOpcao(4);
 
@@ -1350,6 +1380,15 @@ void PrepararPrograma(const char *titulo)
     gotoxy(43, 13);
     printf("SAIDA");
     Mensagem("Digite valores positivos. Use ponto para decimais e confirme com Enter.");
+}
+
+void PrepararTelaVetores(const char *titulo, const char *descricao)
+{
+    Janela(1, 1, 90, 24, '=');
+    gotoxy(46 - (int)strlen(titulo) / 2, 5);
+    printf("%s", titulo);
+    gotoxy(46 - (int)strlen(descricao) / 2, 7);
+    printf("%s", descricao);
 }
 
 void TextoJanela(void)
